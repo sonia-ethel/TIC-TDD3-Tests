@@ -1,0 +1,13 @@
+# Dépendances (réinstallables avec npm install, ne doivent pas être versionnées)
+node_modules/
+
+# Rapports de couverture de tests
+coverage/
+
+# Logs
+npm-debug.log*
+*.log
+
+# Fichiers système / éditeur
+.DS_Store
+.vscode/
