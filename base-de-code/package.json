@@ -1,0 +1,1 @@
+{ "name": "pretlab-api", "version": "1.0.0", "description": "API de gestion de prêts de matériel — base de code à analyser et à tester", "main": "src/app.js", "type": "commonjs", "scripts": { "start": "node src/app.js" }, "dependencies": { "express": "^4.19.2" } }

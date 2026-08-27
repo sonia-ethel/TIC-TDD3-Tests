@@ -1,0 +1,117 @@
+'use strict';
+
+const { calculerPenalite } = require('./penalites');
+
+/**
+ * RÃ¨gles de prÃªt annoncÃ©es par le service matÃ©riel :
+ *  - un emprunteur ne peut pas dÃ©tenir plus de 3 prÃªts simultanÃ©s ;
+ *  - un matÃ©riel "fragile" ne peut Ãªtre empruntÃ© que pour 7 jours maximum,
+ *    les autres pour 30 jours maximum ;
+ *  - un matÃ©riel dÃ©jÃ  prÃªtÃ©, en rÃ©paration ou perdu ne peut pas Ãªtre empruntÃ© ;
+ *  - un emprunteur ayant plus de 50 points de pÃ©nalitÃ© est bloquÃ©.
+ */
+
+const MAX_PRETS_SIMULTANES = 3;
+const DUREE_MAX_FRAGILE = 7;
+const DUREE_MAX_STANDARD = 30;
+const SEUIL_BLOCAGE_PENALITES = 50;
+
+class ErreurPret extends Error {
+  constructor(message, code) {
+    super(message);
+    this.code = code;
+  }
+}
+
+class RegistrePrets {
+  constructor(materiels, emprunteurs) {
+    this.materiels = materiels;
+    this.emprunteurs = emprunteurs;
+    this.prets = [];
+  }
+
+  pretsActifs(loginEmprunteur) {
+    return this.prets.filter((p) => p.login === loginEmprunteur && !p.dateRetour);
+  }
+
+  emprunter(login, referenceMateriel, dureeJours, dateDebut) {
+    const emprunteur = this.emprunteurs.find((e) => e.login === login);
+    if (!emprunteur) {
+      throw new ErreurPret('Emprunteur inconnu', 'EMPRUNTEUR_INCONNU');
+    }
+
+    const materiel = this.materiels.find((m) => m.reference === referenceMateriel);
+    if (!materiel) {
+      throw new ErreurPret('MatÃ©riel inconnu', 'MATERIEL_INCONNU');
+    }
+
+    if (materiel.etat === 'prete' || materiel.etat === 'reparation') {
+      throw new ErreurPret('MatÃ©riel indisponible', 'INDISPONIBLE');
+    }
+
+    if (emprunteur.penalites > SEUIL_BLOCAGE_PENALITES) {
+      throw new ErreurPret('Emprunteur bloquÃ©', 'BLOQUE');
+    }
+
+    if (this.pretsActifs(login).length > MAX_PRETS_SIMULTANES) {
+      throw new ErreurPret('Trop de prÃªts simultanÃ©s', 'QUOTA_ATTEINT');
+    }
+
+    const dureeMax = materiel.fragile ? DUREE_MAX_FRAGILE : DUREE_MAX_STANDARD;
+    if (dureeJours > dureeMax) {
+      throw new ErreurPret('DurÃ©e trop longue pour ce matÃ©riel', 'DUREE_INVALIDE');
+    }
+
+    const debut = new Date(dateDebut);
+    const echeance = new Date(debut);
+    echeance.setDate(echeance.getDate() + dureeJours);
+
+    const pret = {
+      id: `PR-${this.prets.length + 1}`,
+      login,
+      reference: referenceMateriel,
+      dateDebut: debut.toISOString(),
+      dateEcheance: echeance.toISOString(),
+      dateRetour: null,
+      penalite: 0
+    };
+
+    materiel.etat = 'prete';
+    this.prets.push(pret);
+    return pret;
+  }
+
+  rendre(idPret, dateRetour) {
+    const pret = this.prets.find((p) => p.id === idPret);
+    if (!pret) {
+      throw new ErreurPret('PrÃªt inconnu', 'PRET_INCONNU');
+    }
+
+    const emprunteur = this.emprunteurs.find((e) => e.login === pret.login);
+    const materiel = this.materiels.find((m) => m.reference === pret.reference);
+
+    pret.dateRetour = new Date(dateRetour).toISOString();
+
+    try {
+      pret.penalite = calculerPenalite(pret.dateEcheance, pret.dateRetour, {
+        prioritaire: emprunteur.prioritaire
+      });
+    } catch (err) {
+      pret.penalite = 0;
+    }
+
+    emprunteur.penalites += pret.penalite;
+
+    if (pret.penalite >= 100) {
+      materiel.etat = 'perdu';
+    } else if (materiel.etat === 'reparation') {
+      materiel.etat = 'reparation';
+    } else {
+      materiel.etat = 'disponible';
+    }
+
+    return pret;
+  }
+}
+
+module.exports = { RegistrePrets, ErreurPret, MAX_PRETS_SIMULTANES, DUREE_MAX_FRAGILE, DUREE_MAX_STANDARD, SEUIL_BLOCAGE_PENALITES };
