@@ -1,9 +1,17 @@
-# Journal des écarts — PretLab 
-Un écart est une différence entre la **règle métier annoncée** et le **comportement réel** du code. 
-Décrivez-le assez précisément pour qu'un tiers puisse le reproduire sans vous. 
+# Journal des écarts — PretLab
 
-| ID | Règle métier concernée | Entrée | Attendu | Obtenu | Test qui le démontre | Gravité | 
-| --- | --- | --- | --- | --- | --- | --- | | E-001 | | | | | | | 
+Un écart est une différence entre la **règle métier annoncée** et le **comportement réel** du code. Décrivez-le assez précisément pour qu'un tiers puisse le reproduire sans vous.
 
-## Remontées de l'exploitation Les trois observations du service d'exploitation : confirmées, infirmées ou non concluantes. 
-| Remontée | Verdict | Preuve | | --- | --- | --- | | Quota de prêts dépassable | | | | Pénalité bizarre pour un prioritaire | | | | Retour validable deux fois | | |
+| ID | Règle métier concernée | Entrée | Attendu | Obtenu | Test qui le démontre | Gravité |
+| --- | --- | --- | --- | --- | --- | --- |
+| E-001 | Un emprunteur ne peut pas détenir plus de 3 prêts simultanés | Emprunteur avec déjà 3 prêts actifs (matériels disponibles distincts), tentative d'un 4ᵉ emprunt | Rejet de la demande, `ErreurPret` levée (quota atteint) | Le 4ᵉ prêt est créé sans erreur, l'emprunteur se retrouve avec 4 prêts actifs simultanés | `test/prets.test.js` › "un emprunteur ne peut pas dépasser 3 prêts simultanés" | Haute (criticité 4/5 dans l'analyse de risques) |
+
+## Remontées de l'exploitation
+
+Les trois observations du service d'exploitation : confirmées, infirmées ou non concluantes.
+
+| Remontée | Verdict | Preuve |
+| --- | --- | --- |
+| Quota de prêts dépassable | Confirmée | E-001 |
+| Pénalité bizarre pour un prioritaire | Non conclusif pour l'instant | Hypothèse identifiée à la lecture de `penalites.js`, pas encore prouvée par un test |
+| Retour validable deux fois | Non conclusif pour l'instant | Hypothèse identifiée à la lecture de `prets.js`, pas encore prouvée par un test |

@@ -4,7 +4,7 @@ Une ligne par comportement du système. La criticité et la probabilité guident
 
 | Comportement | Que se passe-t-il s'il casse ? | Criticité (1-5) | Probabilité d'être déjà cassé (1-5) | Priorité | Testé ? |
 | --- | --- | --- | --- | --- | --- |
-| Quota de 3 prêts simultanés par emprunteur | Un emprunteur sort plus de matériel que prévu, du stock devient indisponible pour d'autres | 4 | 5 | Haute | Non |
+| Quota de 3 prêts simultanés par emprunteur | Un emprunteur sort plus de matériel que prévu, du stock devient indisponible pour d'autres | 4 | 5 | Haute | oui |
 | Matériel prêté, en réparation ou perdu ne peut pas être emprunté | Du matériel censé être indisponible (notamment perdu) est réemprunté, incohérence d'inventaire | 4 | 5 | Haute | Non |
 | Un retour ne peut être validé qu'une seule fois | Pénalités comptées en double, état du matériel faussé, historique de prêt incohérent | 5 | 5 | Haute | Non |
 | Un emprunteur prioritaire ne peut pas avoir de pénalité négative | Le score de pénalité d'un emprunteur diminue au lieu d'augmenter, confiance dans les pénalités affichées | 4 | 5 | Haute | Non |
