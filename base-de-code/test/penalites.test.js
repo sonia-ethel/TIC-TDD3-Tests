@@ -12,3 +12,15 @@ describe('calculerPenalite - grâce prioritaire', () => {
     expect(penalite).toBeGreaterThanOrEqual(0);
   });
 });
+
+describe('calculerPenalite - jours ouvrés (weekends exclus)', () => {
+  test('un retour le samedi suivant une échéance le vendredi ne doit générer aucune pénalité', () => {
+    const dateEcheance = '2026-08-28T00:00:00.000Z'; // vendredi
+    const dateRetour = '2026-08-29T00:00:00.000Z';   // samedi, jour de weekend
+
+    const penalite = calculerPenalite(dateEcheance, dateRetour, { prioritaire: false });
+
+    expect(penalite).toBe(0);
+  });
+});
+
