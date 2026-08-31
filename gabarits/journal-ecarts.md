@@ -9,6 +9,8 @@ Un écart est une différence entre la **règle métier annoncée** et le **comp
 | E-003 | Un emprunteur prioritaire bénéficie de 2 jours de grâce (la pénalité ne doit jamais être négative) | Échéance lundi 31/08/2026, retour mardi 01/09/2026 (1 jour ouvré de retard), emprunteur prioritaire | Pénalité ≥ 0 | Pénalité = -2 | `test/penalites.test.js` › "un emprunteur prioritaire en retard de 1 jour ouvré ne doit jamais avoir une pénalité négative" | Haute (criticité 4/5 dans l'analyse de risques) |
 | E-004 | Un retour ne peut être validé qu'une seule fois | Prêt rendu une première fois avec succès, puis un second appel `rendre()` sur le même id | Rejet du second appel, `ErreurPret` levée | Le second appel réussit sans erreur, aucune protection contre un double retour | `test/prets.test.js` › "un même prêt ne peut pas être rendu deux fois" | Haute (criticité 5/5 dans l'analyse de risques) |
 | E-005 | Les samedis et dimanches ne comptent pas comme jours de retard | Échéance vendredi 28/08/2026, retour samedi 29/08/2026, emprunteur non prioritaire | Pénalité = 0 (le seul jour de retard est un jour de weekend) | Pénalité = 2 | `test/penalites.test.js` › "un retour le samedi suivant une échéance le vendredi ne doit générer aucune pénalité" | Haute (criticité 3/5 dans l'analyse de risques) |
+| E-006 | Aucune pénalité si le matériel est rendu au plus tard le jour de l'échéance | Échéance vendredi 28/08/2026 à minuit, retour le même jour à 18h, non prioritaire | Pénalité = 0 | Pénalité = 2 | `test/penalites.test.js` › "un retour le jour même de l'échéance ne doit générer aucune pénalité, peu importe l'heure" | Haute (criticité 3/5 dans l'analyse de risques) |
+
 
 
 

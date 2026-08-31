@@ -24,3 +24,14 @@ describe('calculerPenalite - jours ouvrés (weekends exclus)', () => {
   });
 });
 
+describe('calculerPenalite - retour le jour même de l\'échéance', () => {
+  test('un retour le jour même de l\'échéance ne doit générer aucune pénalité, peu importe l\'heure', () => {
+    const dateEcheance = '2026-08-28T00:00:00.000Z'; // vendredi, minuit
+    const dateRetour = '2026-08-28T18:00:00.000Z';   // même jour, 18h
+
+    const penalite = calculerPenalite(dateEcheance, dateRetour, { prioritaire: false });
+
+    expect(penalite).toBe(0);
+  });
+});
+
