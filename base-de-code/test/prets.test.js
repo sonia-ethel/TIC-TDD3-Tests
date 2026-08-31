@@ -29,3 +29,24 @@ describe('RegistrePrets.emprunter - quota de prêts simultanés', () => {
     }).toThrow(ErreurPret);
   });
 });
+
+describe('RegistrePrets.emprunter - disponibilité du matériel', () => {
+  test.each([
+    ['prete'],
+    ['reparation'],
+    ['perdu'],
+  ])('un matériel dans l\'état "%s" ne peut pas être emprunté', (etat) => {
+    const materiels = [
+      { reference: 'MAT-X', libelle: 'Materiel test', fragile: false, etat },
+    ];
+    const emprunteurs = [
+      { login: 'test_user', nom: 'Test User', penalites: 0, prioritaire: false },
+    ];
+    const registre = new RegistrePrets(materiels, emprunteurs);
+
+    expect(() => {
+      registre.emprunter('test_user', 'MAT-X', 5, '2026-09-01T00:00:00.000Z');
+    }).toThrow(ErreurPret);
+  });
+});
+

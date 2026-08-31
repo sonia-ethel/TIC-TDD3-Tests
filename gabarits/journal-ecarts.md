@@ -5,6 +5,7 @@ Un écart est une différence entre la **règle métier annoncée** et le **comp
 | ID | Règle métier concernée | Entrée | Attendu | Obtenu | Test qui le démontre | Gravité |
 | --- | --- | --- | --- | --- | --- | --- |
 | E-001 | Un emprunteur ne peut pas détenir plus de 3 prêts simultanés | Emprunteur avec déjà 3 prêts actifs (matériels disponibles distincts), tentative d'un 4ᵉ emprunt | Rejet de la demande, `ErreurPret` levée (quota atteint) | Le 4ᵉ prêt est créé sans erreur, l'emprunteur se retrouve avec 4 prêts actifs simultanés | `test/prets.test.js` › "un emprunteur ne peut pas dépasser 3 prêts simultanés" | Haute (criticité 4/5 dans l'analyse de risques) |
+| E-002 | Un matériel déjà prêté, en réparation ou perdu ne peut pas être emprunté | Matériel à l'état "perdu", tentative d'emprunt par un emprunteur valide | Rejet de la demande, `ErreurPret` levée (INDISPONIBLE) | Le prêt est créé sans erreur, le matériel perdu est ré-emprunté | `test/prets.test.js` › "un matériel dans l'état "perdu" ne peut pas être emprunté" | Haute (criticité 4/5 dans l'analyse de risques) |
 
 ## Remontées de l'exploitation
 
