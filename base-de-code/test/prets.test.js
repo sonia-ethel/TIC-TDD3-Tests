@@ -50,3 +50,22 @@ describe('RegistrePrets.emprunter - disponibilité du matériel', () => {
   });
 });
 
+describe('RegistrePrets.rendre - double validation de retour', () => {
+  test('un même prêt ne peut pas être rendu deux fois', () => {
+    const materiels = [
+      { reference: 'MAT-Y', libelle: 'Materiel test', fragile: false, etat: 'disponible' },
+    ];
+    const emprunteurs = [
+      { login: 'test_user', nom: 'Test User', penalites: 0, prioritaire: false },
+    ];
+    const registre = new RegistrePrets(materiels, emprunteurs);
+
+    const pret = registre.emprunter('test_user', 'MAT-Y', 5, '2026-09-01T00:00:00.000Z');
+    registre.rendre(pret.id, '2026-09-01T00:00:00.000Z'); // premier retour, accepté normalement
+
+    expect(() => {
+      registre.rendre(pret.id, '2026-09-01T00:00:00.000Z');
+    }).toThrow(ErreurPret);
+  });
+});
+

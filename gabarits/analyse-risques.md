@@ -6,8 +6,8 @@ Une ligne par comportement du système. La criticité et la probabilité guident
 | --- | --- | --- | --- | --- | --- |
 | Quota de 3 prêts simultanés par emprunteur | Un emprunteur sort plus de matériel que prévu, du stock devient indisponible pour d'autres | 4 | 5 | Haute | oui |
 | Matériel prêté, en réparation ou perdu ne peut pas être emprunté | Du matériel censé être indisponible (notamment perdu) est réemprunté, incohérence d'inventaire | 4 | 5 | Haute | oui |
-| Un retour ne peut être validé qu'une seule fois | Pénalités comptées en double, état du matériel faussé, historique de prêt incohérent | 5 | 5 | Haute | Non |
-| Un emprunteur prioritaire ne peut pas avoir de pénalité négative | Le score de pénalité d'un emprunteur diminue au lieu d'augmenter, confiance dans les pénalités affichées | 4 | 5 | Haute | Non |
+| Un retour ne peut être validé qu'une seule fois | Pénalités comptées en double, état du matériel faussé, historique de prêt incohérent | 5 | 5 | Haute | oui |
+| Un emprunteur prioritaire ne peut pas avoir de pénalité négative | Le score de pénalité d'un emprunteur diminue au lieu d'augmenter, confiance dans les pénalités affichées | 4 | 5 | Haute | oui |
 | Les samedis et dimanches ne comptent jamais comme jours de retard | Pénalité facturée pour un jour de weekend qui ne devrait rien coûter | 3 | 4 | Haute | Non |
 | Aucune pénalité si rendu le jour même de l'échéance, quelle que soit l'heure | Un retour dans les temps est compté en retard à cause de l'heure, pénalité injustifiée | 3 | 4 | Haute | Non |
 | Durée max d'emprunt selon la fragilité (7j / 30j) | Un emprunt dépasse la durée prévue sans être bloqué, matériel indisponible plus longtemps que prévu | 3 | 2 | Moyenne | Non |
