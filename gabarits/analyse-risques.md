@@ -13,7 +13,7 @@ Une ligne par comportement du système. La criticité et la probabilité guident
 | Durée max d'emprunt selon la fragilité (7j / 30j) | Un emprunt dépasse la durée prévue sans être bloqué, matériel indisponible plus longtemps que prévu | 3 | 2 | Moyenne | Oui |
 | Blocage d'un emprunteur au-delà de 50 points de pénalité | Un emprunteur qui devrait être bloqué peut quand même emprunter, ou l'inverse | 4 | 2 | Moyenne | oui |
 | Déclaration de perte au-delà de 30 jours de retard (forfait 100 points) | Un matériel n'est jamais déclaré perdu alors qu'il devrait l'être, ou l'inverse | 4 | 2 | Moyenne | oui |
-| Interaction entre les 2 jours de grâce prioritaire et le seuil de perte à 30 jours | Ambiguïté métier : on ne sait pas si la grâce doit aussi décaler le seuil de déclaration de perte | 3 | 3 | Moyenne | Non |
+| Interaction entre les 2 jours de grâce prioritaire et le seuil de perte à 30 jours | Ambiguïté métier : on ne sait pas si la grâce doit aussi décaler le seuil de déclaration de perte | 3 | 3 | Moyenne | oui |
 
 ## Ce que nous avons décidé de ne pas tester
 
