@@ -69,3 +69,44 @@ describe('RegistrePrets.rendre - double validation de retour', () => {
   });
 });
 
+describe('RegistrePrets.emprunter - durée maximale selon la fragilité', () => {
+  test.each([
+    [6, true],
+    [7, true],
+    [8, false],
+  ])('matériel fragile, durée %i jours : accepté = %s', (duree, doitReussir) => {
+    const materiels = [
+      { reference: 'MAT-F', libelle: 'Materiel fragile test', fragile: true, etat: 'disponible' },
+    ];
+    const emprunteurs = [
+      { login: 'test_user', nom: 'Test User', penalites: 0, prioritaire: false },
+    ];
+    const registre = new RegistrePrets(materiels, emprunteurs);
+
+    if (doitReussir) {
+      expect(() => registre.emprunter('test_user', 'MAT-F', duree, '2026-09-01T00:00:00.000Z')).not.toThrow();
+    } else {
+      expect(() => registre.emprunter('test_user', 'MAT-F', duree, '2026-09-01T00:00:00.000Z')).toThrow(ErreurPret);
+    }
+  });
+
+  test.each([
+    [29, true],
+    [30, true],
+    [31, false],
+  ])('matériel standard, durée %i jours : accepté = %s', (duree, doitReussir) => {
+    const materiels = [
+      { reference: 'MAT-S', libelle: 'Materiel standard test', fragile: false, etat: 'disponible' },
+    ];
+    const emprunteurs = [
+      { login: 'test_user', nom: 'Test User', penalites: 0, prioritaire: false },
+    ];
+    const registre = new RegistrePrets(materiels, emprunteurs);
+
+    if (doitReussir) {
+      expect(() => registre.emprunter('test_user', 'MAT-S', duree, '2026-09-01T00:00:00.000Z')).not.toThrow();
+    } else {
+      expect(() => registre.emprunter('test_user', 'MAT-S', duree, '2026-09-01T00:00:00.000Z')).toThrow(ErreurPret);
+    }
+  });
+});
