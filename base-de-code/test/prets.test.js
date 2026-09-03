@@ -110,3 +110,26 @@ describe('RegistrePrets.emprunter - durée maximale selon la fragilité', () => 
     }
   });
 });
+
+describe('RegistrePrets.emprunter - blocage selon les pénalités', () => {
+  test.each([
+    [49, true],
+    [50, true],
+    [51, false],
+  ])('emprunteur avec %i points de pénalité : accepté = %s', (penalites, doitReussir) => {
+    const materiels = [
+      { reference: 'MAT-P', libelle: 'Materiel test', fragile: false, etat: 'disponible' },
+    ];
+    const emprunteurs = [
+      { login: 'test_user', nom: 'Test User', penalites, prioritaire: false },
+    ];
+    const registre = new RegistrePrets(materiels, emprunteurs);
+
+    if (doitReussir) {
+      expect(() => registre.emprunter('test_user', 'MAT-P', 5, '2026-09-01T00:00:00.000Z')).not.toThrow();
+    } else {
+      expect(() => registre.emprunter('test_user', 'MAT-P', 5, '2026-09-01T00:00:00.000Z')).toThrow(ErreurPret);
+    }
+  });
+});
+

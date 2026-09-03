@@ -32,3 +32,4 @@ Les trois observations du service d'exploitation : confirmées, infirmées ou no
 | Comportement | Test |
 | --- | --- |
 | Durée max d'emprunt selon la fragilité (7j fragile / 30j standard) | `test/prets.test.js` › "durée maximale selon la fragilité" |
+| locage d'un emprunteur au-delà de 50 points de pénalité |
