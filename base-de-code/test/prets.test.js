@@ -133,3 +133,47 @@ describe('RegistrePrets.emprunter - blocage selon les pénalités', () => {
   });
 });
 
+describe('RegistrePrets.emprunter - quota, chemin de blocage effectif', () => {
+  test('un 5e prêt est refusé une fois que le quota est déjà dépassé (chemin QUOTA_ATTEINT atteint)', () => {
+    const materiels = [
+      { reference: 'MAT-1', libelle: 'Materiel test 1', fragile: false, etat: 'disponible' },
+      { reference: 'MAT-2', libelle: 'Materiel test 2', fragile: false, etat: 'disponible' },
+      { reference: 'MAT-3', libelle: 'Materiel test 3', fragile: false, etat: 'disponible' },
+      { reference: 'MAT-4', libelle: 'Materiel test 4', fragile: false, etat: 'disponible' },
+      { reference: 'MAT-5', libelle: 'Materiel test 5', fragile: false, etat: 'disponible' },
+    ];
+    const emprunteurs = [
+      { login: 'test_user', nom: 'Test User', penalites: 0, prioritaire: false },
+    ];
+    const registre = new RegistrePrets(materiels, emprunteurs);
+    const dateDebut = '2026-09-01T00:00:00.000Z';
+
+    registre.emprunter('test_user', 'MAT-1', 5, dateDebut);
+    registre.emprunter('test_user', 'MAT-2', 5, dateDebut);
+    registre.emprunter('test_user', 'MAT-3', 5, dateDebut);
+    registre.emprunter('test_user', 'MAT-4', 5, dateDebut); // ce 4e prêt passe à cause du bug E-001
+
+    expect(() => {
+      registre.emprunter('test_user', 'MAT-5', 5, dateDebut);
+    }).toThrow(ErreurPret);
+  });
+});
+
+describe('RegistrePrets.rendre - déclaration de perte (chemin materiel "perdu")', () => {
+  test('le matériel est déclaré "perdu" quand la pénalité atteint 100, via le flux complet de rendre()', () => {
+    const materiels = [
+      { reference: 'MAT-PERTE', libelle: 'Materiel test', fragile: false, etat: 'disponible' },
+    ];
+    const emprunteurs = [
+      { login: 'test_user', nom: 'Test User', penalites: 0, prioritaire: false },
+    ];
+    const registre = new RegistrePrets(materiels, emprunteurs);
+
+    const pret = registre.emprunter('test_user', 'MAT-PERTE', 5, '2026-08-26T00:00:00.000Z'); // échéance = 2026-08-31
+    registre.rendre(pret.id, '2026-10-13T00:00:00.000Z'); // 31 jours ouvrés de retard → forfait 100
+
+    const materiel = registre.materiels.find((m) => m.reference === 'MAT-PERTE');
+    expect(materiel.etat).toBe('perdu');
+  });
+});
+
