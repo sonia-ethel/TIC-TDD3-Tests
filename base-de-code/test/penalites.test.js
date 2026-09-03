@@ -35,3 +35,16 @@ describe('calculerPenalite - retour le jour même de l\'échéance', () => {
   });
 });
 
+describe('calculerPenalite - seuil de perte à 30 jours de retard', () => {
+  test.each([
+    ['2026-10-09T00:00:00.000Z', 58],  // 29 jours ouvrés de retard
+    ['2026-10-10T00:00:00.000Z', 60],  // 30 jours ouvrés de retard (pile au seuil)
+    ['2026-10-13T00:00:00.000Z', 100], // 31 jours ouvrés de retard (forfait perte)
+  ])('retour le %s : pénalité attendue = %i', (dateRetour, penaliteAttendue) => {
+    const dateEcheance = '2026-08-31T00:00:00.000Z'; // lundi
+
+    const penalite = calculerPenalite(dateEcheance, dateRetour, { prioritaire: false });
+
+    expect(penalite).toBe(penaliteAttendue);
+  });
+});
