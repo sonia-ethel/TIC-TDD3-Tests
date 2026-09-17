@@ -44,7 +44,7 @@ class RegistrePrets {
     if (!materiel) {
       throw new ErreurPret('MatÃ©riel inconnu', 'MATERIEL_INCONNU');
     }
-
+/*il aurait fallu inclure le cas ou le matériel est perdu*/
     if (materiel.etat === 'prete' || materiel.etat === 'reparation') {
       throw new ErreurPret('MatÃ©riel indisponible', 'INDISPONIBLE');
     }
@@ -52,7 +52,7 @@ class RegistrePrets {
     if (emprunteur.penalites > SEUIL_BLOCAGE_PENALITES) {
       throw new ErreurPret('Emprunteur bloquÃ©', 'BLOQUE');
     }
-
+/*il aurait fallu >=*/
     if (this.pretsActifs(login).length > MAX_PRETS_SIMULTANES) {
       throw new ErreurPret('Trop de prÃªts simultanÃ©s', 'QUOTA_ATTEINT');
     }

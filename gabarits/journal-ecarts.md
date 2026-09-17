@@ -32,6 +32,6 @@ Les trois observations du service d'exploitation : confirmées, infirmées ou no
 | Comportement | Test |
 | --- | --- |
 | Durée max d'emprunt selon la fragilité (7j fragile / 30j standard) | `test/prets.test.js` › "durée maximale selon la fragilité" |
-| locage d'un emprunteur au-delà de 50 points de pénalité |
-| Déclaration de perte au-delà de 30 jours de retard (forfait 100 pts) | 
+| locage d'un emprunteur au-delà de 50 points de pénalité | 3 tests verts. penalites > 50 est le bon opérateur : "plus de 50" exclut 50 pile.|
+| Déclaration de perte au-delà de 30 jours de retard (forfait 100 pts) | 3 tests verts. retard > 30 est le bon opérateur : "au-delà de 30" exclut 30 pile (29→58 pts, 30→60 pts, 31→forfait 100).|
 | Interaction entre les 2 jours de grâce prioritaire et le seuil de perte à 30 jours |
