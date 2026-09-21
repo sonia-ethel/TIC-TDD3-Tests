@@ -199,3 +199,25 @@ describe('RegistrePrets.prolonger - limite de la durée initiale', () => {
   });
 });
 
+describe('RegistrePrets.prolonger - matériel réservé par un tiers', () => {
+  test('un prêt sur un matériel réservé par un tiers ne peut pas être prolongé', () => {
+    const materiels = [
+      { reference: 'RPI-014', libelle: 'Raspberry Pi 5 + kit', fragile: false, etat: 'disponible', reserve: false },
+    ];
+    const emprunteurs = [
+      { login: 'martin_a', nom: 'Alice MARTIN', penalites: 0, prioritaire: false },
+    ];
+    const registre = new RegistrePrets(materiels, emprunteurs);
+
+    const pret = registre.emprunter('martin_a', 'RPI-014', 10, '2026-09-01T00:00:00.000Z');
+
+    // un tiers réserve le matériel APRÈS l'emprunt, pendant que le prêt est en cours
+    const materiel = registre.materiels.find((m) => m.reference === 'RPI-014');
+    materiel.reserve = true;
+
+    expect(() => {
+      registre.prolonger(pret.id, 2);
+    }).toThrow(ErreurPret);
+  });
+});
+
