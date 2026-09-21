@@ -175,3 +175,22 @@ describe('RegistrePrets.prolonger - une seule prolongation par prêt', () => {
   });
 });
 
+describe('RegistrePrets.prolonger - limite de la durée initiale', () => {
+  test('la prolongation ne peut pas dépasser la durée initiale du prêt', () => {
+    const materiels = [
+      { reference: 'RPI-014', libelle: 'Raspberry Pi 5 + kit', fragile: false, etat: 'disponible' },
+    ];
+    const emprunteurs = [
+      { login: 'martin_a', nom: 'Alice MARTIN', penalites: 0, prioritaire: false },
+    ];
+    const registre = new RegistrePrets(materiels, emprunteurs);
+
+    const pret = registre.emprunter('martin_a', 'RPI-014', 10, '2026-09-01T00:00:00.000Z');
+    // durée initiale : 10 jours
+
+    expect(() => {
+      registre.prolonger(pret.id, 11);
+    }).toThrow(ErreurPret);
+  });
+});
+
