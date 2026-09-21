@@ -74,7 +74,8 @@ class RegistrePrets {
       dateEcheance: echeance.toISOString(),
       dateRetour: null,
       penalite: 0,
-      prolonge: false
+      prolonge: false,
+      dureeJours: dureeJours
     };
 
     materiel.etat = 'prete';
@@ -122,6 +123,10 @@ class RegistrePrets {
 
     if (pret.prolonge) {
       throw new ErreurPret('Prêt déjà prolongé', 'DEJA_PROLONGE');
+    }
+
+    if (dureeSupplementaireJours > pret.dureeJours) {
+      throw new ErreurPret('Durée de prolongation trop longue', 'PROLONGATION_TROP_LONGUE');
     }
 
     const nouvelleEcheance = new Date(pret.dateEcheance);
