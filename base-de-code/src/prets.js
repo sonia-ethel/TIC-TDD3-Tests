@@ -134,6 +134,12 @@ class RegistrePrets {
       throw new ErreurPret('Matériel réservé par un tiers', 'MATERIEL_RESERVE');
     }
 
+    const dureeMax = materiel.fragile ? DUREE_MAX_FRAGILE : DUREE_MAX_STANDARD;
+    const dureeTotale = pret.dureeJours + dureeSupplementaireJours;
+    if (dureeTotale > dureeMax) {
+      throw new ErreurPret('Durée totale trop longue pour ce matériel', 'DUREE_TOTALE_INVALIDE');
+    }
+
     const nouvelleEcheance = new Date(pret.dateEcheance);
     nouvelleEcheance.setDate(nouvelleEcheance.getDate() + dureeSupplementaireJours);
     pret.dateEcheance = nouvelleEcheance.toISOString();
