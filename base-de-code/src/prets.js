@@ -150,3 +150,22 @@ describe('RegistrePrets.prolonger - cas nominal', () => {
   });
 });
 
+describe('RegistrePrets.prolonger - une seule prolongation par prêt', () => {
+  test('un prêt déjà prolongé ne peut pas être prolongé une seconde fois', () => {
+    const materiels = [
+      { reference: 'RPI-014', libelle: 'Raspberry Pi 5 + kit', fragile: false, etat: 'disponible' },
+    ];
+    const emprunteurs = [
+      { login: 'martin_a', nom: 'Alice MARTIN', penalites: 0, prioritaire: false },
+    ];
+    const registre = new RegistrePrets(materiels, emprunteurs);
+
+    const pret = registre.emprunter('martin_a', 'RPI-014', 10, '2026-09-01T00:00:00.000Z');
+    registre.prolonger(pret.id, 2); // première prolongation, acceptée
+
+    expect(() => {
+      registre.prolonger(pret.id, 2);
+    }).toThrow(ErreurPret);
+  });
+});
+
