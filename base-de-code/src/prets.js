@@ -73,7 +73,8 @@ class RegistrePrets {
       dateDebut: debut.toISOString(),
       dateEcheance: echeance.toISOString(),
       dateRetour: null,
-      penalite: 0
+      penalite: 0,
+      prolonge: false
     };
 
     materiel.etat = 'prete';
@@ -114,17 +115,22 @@ class RegistrePrets {
   }
 
   prolonger(idPret, dureeSupplementaireJours) {
-  const pret = this.prets.find((p) => p.id === idPret);
-  if (!pret) {
-    throw new ErreurPret('Prêt inconnu', 'PRET_INCONNU');
+    const pret = this.prets.find((p) => p.id === idPret);
+    if (!pret) {
+      throw new ErreurPret('Prêt inconnu', 'PRET_INCONNU');
+    }
+
+    if (pret.prolonge) {
+      throw new ErreurPret('Prêt déjà prolongé', 'DEJA_PROLONGE');
+    }
+
+    const nouvelleEcheance = new Date(pret.dateEcheance);
+    nouvelleEcheance.setDate(nouvelleEcheance.getDate() + dureeSupplementaireJours);
+    pret.dateEcheance = nouvelleEcheance.toISOString();
+    pret.prolonge = true;
+
+    return pret;
   }
-
-  const nouvelleEcheance = new Date(pret.dateEcheance);
-  nouvelleEcheance.setDate(nouvelleEcheance.getDate() + dureeSupplementaireJours);
-  pret.dateEcheance = nouvelleEcheance.toISOString();
-
-  return pret;
-}
 }
 
 module.exports = { RegistrePrets, ErreurPret, MAX_PRETS_SIMULTANES, DUREE_MAX_FRAGILE, DUREE_MAX_STANDARD, SEUIL_BLOCAGE_PENALITES };
