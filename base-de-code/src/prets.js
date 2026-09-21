@@ -129,6 +129,11 @@ class RegistrePrets {
       throw new ErreurPret('Durée de prolongation trop longue', 'PROLONGATION_TROP_LONGUE');
     }
 
+    const materiel = this.materiels.find((m) => m.reference === pret.reference);
+    if (materiel && materiel.reserve) {
+      throw new ErreurPret('Matériel réservé par un tiers', 'MATERIEL_RESERVE');
+    }
+
     const nouvelleEcheance = new Date(pret.dateEcheance);
     nouvelleEcheance.setDate(nouvelleEcheance.getDate() + dureeSupplementaireJours);
     pret.dateEcheance = nouvelleEcheance.toISOString();
