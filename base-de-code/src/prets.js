@@ -112,9 +112,23 @@ class RegistrePrets {
 
     return pret;
   }
+
+  prolonger(idPret, dureeSupplementaireJours) {
+  const pret = this.prets.find((p) => p.id === idPret);
+  if (!pret) {
+    throw new ErreurPret('Prêt inconnu', 'PRET_INCONNU');
+  }
+
+  const nouvelleEcheance = new Date(pret.dateEcheance);
+  nouvelleEcheance.setDate(nouvelleEcheance.getDate() + dureeSupplementaireJours);
+  pret.dateEcheance = nouvelleEcheance.toISOString();
+
+  return pret;
+}
 }
 
 module.exports = { RegistrePrets, ErreurPret, MAX_PRETS_SIMULTANES, DUREE_MAX_FRAGILE, DUREE_MAX_STANDARD, SEUIL_BLOCAGE_PENALITES };
+
 
 describe('RegistrePrets.prolonger - cas nominal', () => {
   test('prolonger un prêt repousse l\'échéance de la durée demandée', () => {
