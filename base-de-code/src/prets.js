@@ -115,3 +115,24 @@ class RegistrePrets {
 }
 
 module.exports = { RegistrePrets, ErreurPret, MAX_PRETS_SIMULTANES, DUREE_MAX_FRAGILE, DUREE_MAX_STANDARD, SEUIL_BLOCAGE_PENALITES };
+
+describe('RegistrePrets.prolonger - cas nominal', () => {
+  test('prolonger un prêt repousse l\'échéance de la durée demandée', () => {
+    const materiels = [
+      { reference: 'RPI-014', libelle: 'Raspberry Pi 5 + kit', fragile: false, etat: 'disponible' },
+    ];
+    const emprunteurs = [
+      { login: 'martin_a', nom: 'Alice MARTIN', penalites: 0, prioritaire: false },
+    ];
+    const registre = new RegistrePrets(materiels, emprunteurs);
+
+    const pret = registre.emprunter('martin_a', 'RPI-014', 10, '2026-09-01T00:00:00.000Z');
+    // échéance initiale : 2026-09-11
+
+    const pretProlonge = registre.prolonger(pret.id, 2);
+    // demande : +2 jours seulement
+
+    expect(pretProlonge.dateEcheance).toBe('2026-09-13T00:00:00.000Z');
+  });
+});
+
