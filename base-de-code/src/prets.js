@@ -226,3 +226,23 @@ describe('RegistrePrets.prolonger - matériel réservé par un tiers', () => {
   });
 });
 
+describe('RegistrePrets.prolonger - durée totale plafonnée par le type de matériel', () => {
+  test('la durée totale après prolongation ne peut pas dépasser la durée max du type de matériel (fragile = 7j)', () => {
+    const materiels = [
+      { reference: 'CAM-003', libelle: 'Caméra thermique', fragile: true, etat: 'disponible', reserve: false },
+    ];
+    const emprunteurs = [
+      { login: 'martin_a', nom: 'Alice MARTIN', penalites: 0, prioritaire: false },
+    ];
+    const registre = new RegistrePrets(materiels, emprunteurs);
+
+    const pret = registre.emprunter('martin_a', 'CAM-003', 5, '2026-09-01T00:00:00.000Z');
+    // durée initiale : 5 jours (fragile, max 7j)
+
+    expect(() => {
+      registre.prolonger(pret.id, 3);
+      // 5 + 3 = 8 jours au total > 7 jours max pour un matériel fragile
+      // et 3 ≤ 5 (donc ne déclenche PAS la contrainte "prolongation ≤ durée initiale")
+    }).toThrow(ErreurPret);
+  });
+});
